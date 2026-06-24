@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Server Seized</title>
+  <style>
+    /* reset & base */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Consolas, monospace;
+    }
+    body {
+      background: #000;
+      color: #00ff41;
+      overflow: hidden;
+    }
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: -1;
+    }
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      text-align: center;
+      backdrop-filter: blur(3px);
+      padding: 1rem;
+    }
+    .title {
+      font-size: clamp(2.2rem, 10vw, 70px);
+      color: #ff0000;
+      text-shadow: 0 0 20px #ff0000;
+      animation: flash .8s infinite;
+      word-break: break-word;
+    }
+    .subtitle {
+      margin-top: 10px;
+      color: white;
+      font-size: clamp(1rem, 3vw, 20px);
+    }
+    .warning {
+      margin-top: 20px;
+      color: #ff4444;
+      font-size: clamp(1rem, 3vw, 22px);
+    }
+    .progress {
+      width: 600px;
+      max-width: 90%;
+      height: 25px;
+      border: 1px solid #00ff41;
+      margin-top: 25px;
+      overflow: hidden;
+      background: #111;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #ff0000;
+      transition: width .3s;
+    }
+    .terminal {
+      width: 900px;
+      max-width: 95%;
+      height: 300px;
+      margin-top: 30px;
+      background: rgba(0, 0, 0, 0.8);
+      border: 1px solid #00ff41;
+      padding: 15px;
+      overflow-y: auto;
+      text-align: left;
+    }
+    .info {
+      margin-top: 15px;
+      color: white;
+      font-size: clamp(0.8rem, 2vw, 1rem);
+    }
+    .info p {
+      margin: 4px 0;
+    }
+    @keyframes flash {
+      50% { opacity: .4; }
+    }
+
+    /* audio player hidden but functional */
+    #bg-music {
+      position: absolute;
+      width: 0;
+      height: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Matrix Background -->
+  <canvas id="matrix"></canvas>
+
+  <!-- Hidden Audio Player (auto-play) -->
+  <audio id="bg-music" autoplay loop>
+    <source src="https://cdn.discordapp.com/attachments/1485057772734382250/1519399012677980352/Rick_Astley_-_Never_Gonna_Give_You_Up_Official_Video_4K_Remaster.mp3?ex=6a3d6a19&is=6a3c1899&hm=23e61e310ff6e604a0d5c4449f9f2dd2b579a00da57a82fcf2e55c87e8df9f06&" type="audio/mpeg">
+    Your browser does not support the audio element.
+  </audio>
+
+  <div class="container">
+
+    <h1 class="title">Server Has Been Seized By Damar&Sasha</h1>
+    <p class="subtitle">تحياتي واشواقي</p>
+    <p class="warning" id="countdown">من اعماق قلبي</p>
+
+    <div class="progress">
+      <div class="progress-bar" id="bar"></div>
+    </div>
+
+    <div class="terminal" id="terminal"></div>
+
+    <div class="info" id="info">بعيوني روسي</div>
+
+  </div>
+
+  <script>
+    // ----- MATRIX EFFECT -----
+    const canvas = document.getElementById("matrix");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*";
+    const fontSize = 16;
+    const columns = canvas.width / fontSize;
+    const drops = [];
+
+    for (let i = 0; i < columns; i++) {
+      drops[i] = 1;
+    }
+
+    function draw() {
+      ctx.fillStyle = "rgba(0,0,0,0.05)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#00ff41";
+      ctx.font = fontSize + "px monospace";
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = letters[Math.floor(Math.random() * letters.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+
+    setInterval(draw, 35);
+
+    // ----- TERMINAL LINES -----
+    const terminal = document.getElementById("terminal");
+    const lines = [
+      "[+] يتم التهكير",
+      "[+] تم التهكير",
+      "[+] بعيوني روسي...",
+      "[+] بعيوني امتو",
+      "[+] بعيوني الكادر..",
+      "[+] 3TA بعيوني...",
+      "[+] تتم الفتح..",
+      "[+] جاري الفتح...",
+      "[+] شوي ونخلص..",
+      "[!] تم النيك"
+    ];
+
+    let index = 0;
+
+    function addLine() {
+      if (index < lines.length) {
+        terminal.innerHTML += lines[index] + "<br>";
+        terminal.scrollTop = terminal.scrollHeight;
+        index++;
+      }
+    }
+
+    setInterval(addLine, 800);
+
+    // ----- PROGRESS BAR -----
+    let progress = 0;
+    const progressTimer = setInterval(() => {
+      progress += Math.random() * 12;
+      if (progress > 100) {
+        progress = 100;
+        clearInterval(progressTimer);
+      }
+      document.getElementById("bar").style.width = progress + "%";
+    }, 500);
+
+    // ----- COUNTDOWN -----
+    let seconds = 15;
+    const timer = setInterval(() => {
+      document.getElementById("countdown").innerText = `جاري نيك السيرفر في ${seconds}s`;
+      seconds--;
+      if (seconds < 0) {
+        clearInterval(timer);
+        document.getElementById("countdown").innerHTML = "كس امك كورولاين 😍";
+      }
+    }, 1000);
+
+    // ----- IP INFO (async) -----
+    async function loadInfo() {
+      try {
+        const ipRes = await fetch("https://api.ipify.org?format=json");
+        const ip = await ipRes.json();
+
+        const geoRes = await fetch(`https://ipapi.co/${ip.ip}/json/`);
+        const geo = await geoRes.json();
+
+        document.getElementById("info").innerHTML = `
+          <p>🌐 IP Address: ${ip.ip}</p>
+          <p>🏙️ City: ${geo.city || "Unknown"}</p>
+          <p>🌍 Country: ${geo.country_name || "Unknown"}</p>
+          <p>🕒 Timezone: ${geo.timezone || "Unknown"}</p>
+          <p>💻 Platform: ${navigator.platform}</p>
+          <p>🌐 Language: ${navigator.language}</p>
+        `;
+      } catch {
+        document.getElementById("info").innerHTML = "Could not retrieve information.";
+      }
+    }
+
+    loadInfo();
+
+    // ----- AUTO-PLAY MUSIC (ensure it plays) -----
+    // Browsers may block autoplay, we try to play on any user interaction
+    const audio = document.getElementById('bg-music');
+
+    // Attempt to play immediately
+    audio.play().catch(() => {
+      // If autoplay is blocked, play on first click/tap anywhere
+      const playOnInteraction = () => {
+        audio.play().then(() => {
+          document.removeEventListener('click', playOnInteraction);
+          document.removeEventListener('touchstart', playOnInteraction);
+        }).catch(e => console.log('Audio play still blocked:', e));
+      };
+      document.addEventListener('click', playOnInteraction);
+      document.addEventListener('touchstart', playOnInteraction);
+    });
+
+    // Also try to play when the page is fully loaded (for some browsers)
+    window.addEventListener('load', () => {
+      audio.play().catch(() => {});
+    });
+
+    // For iOS / Safari, we need a user gesture, but we already have the event listeners above.
+  </script>
+</body>
+</html>
